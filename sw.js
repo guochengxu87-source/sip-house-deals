@@ -1,4 +1,4 @@
-const CACHE_NAME = "sip-pwa-v3-00a32136";
+const CACHE_NAME = "sip-pwa-v3-cb8a0dba";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

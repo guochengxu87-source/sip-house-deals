@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="园区实盘" />
-  <meta name="build-id" content="v3-00a32136" />
+  <meta name="build-id" content="v3-cb8a0dba" />
   <meta name="pwa-errors" id="pwa-errors-meta" content="0" />
-  <title>苏州园区实盘成交看板 · 移动版</title>
+  <title>苏州园区实盘</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -27,68 +27,41 @@
   </script>
 </head>
 <body data-theme="light" data-overflow="0">
-  <!-- Sticky Top App Bar -->
+  <!-- Slim App Header -->
   <header class="app-header">
     <div class="container header-inner">
       <div class="brand-group">
         <img src="./icons/icon-192.png" alt="园区实盘" class="brand-icon" />
         <div class="brand-text">
-          <div class="brand-title-row">
-            <span class="brand-title">苏州园区实盘</span>
-            <span class="badge-chip badge-accent">V3</span>
-          </div>
-          <div class="brand-sub" id="cutoff-label">纯成交价 · 数据加载中</div>
+          <div class="brand-title">苏州园区实盘</div>
+          <div class="brand-sub" id="cutoff-label">纯成交价 · 加载中</div>
         </div>
       </div>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <button class="nav-tab active" data-tab="explore" type="button" onclick="switchTab('explore')">选盘走势</button>
+        <button class="nav-tab" data-tab="matrix" type="button" onclick="switchTab('matrix')">板块梯队</button>
+        <button class="nav-tab" data-tab="deals" type="button" onclick="switchTab('deals')">实盘明细</button>
+        <button class="nav-tab" data-tab="newbuilds" type="button" onclick="switchTab('newbuilds')">尾盘新房</button>
+      </nav>
+
       <div class="header-actions">
         <button id="theme-btn" class="icon-btn" type="button" onclick="toggleTheme()" aria-label="切换深浅色主题">🌙</button>
-        <button id="install-btn" class="pill-btn pill-primary" type="button" onclick="triggerInstall()">安装App</button>
+        <button id="install-btn" class="pill-btn pill-primary" type="button" onclick="triggerInstall()">安装</button>
       </div>
     </div>
-
-    <!-- Desktop Top Navigation (hidden below 960px) -->
-    <nav class="desktop-nav container" aria-label="主导航">
-      <button class="nav-tab active" data-tab="explore" type="button" onclick="switchTab('explore')">选盘与分户型走势</button>
-      <button class="nav-tab" data-tab="matrix" type="button" onclick="switchTab('matrix')">板块梯队与预算选盘</button>
-      <button class="nav-tab" data-tab="deals" type="button" onclick="switchTab('deals')">全量实盘成交库</button>
-      <button class="nav-tab" data-tab="newbuilds" type="button" onclick="switchTab('newbuilds')">在售新盘/尾盘(隔离)</button>
-    </nav>
   </header>
 
   <!-- Live SW Update Toast -->
   <div id="sw-toast" class="sw-toast hidden" role="status">
-    <span>发现最新月度实盘数据与页面更新</span>
+    <span>发现最新月度数据与界面更新</span>
     <button class="pill-btn pill-primary" type="button" onclick="applySwUpdate()">立即刷新</button>
   </div>
 
   <!-- Main Workspace -->
   <main class="container main-shell">
-    <!-- Pure Closed-Deal Notice + KPI Summary -->
-    <section class="card hero-card">
-      <div class="hero-badges">
-        <span class="badge-chip badge-success">100% 闭环实盘成交</span>
-        <span class="badge-chip badge-warning">已剔除挂牌与0.00未示价</span>
-      </div>
-      <div id="kpi-grid" class="kpi-grid"></div>
-    </section>
-
     <!-- TAB 1: Compound & Floorplan Explorer -->
     <section id="tab-explore" class="tab-panel">
-      <!-- Mobile Compound Quick Switcher -->
-      <div class="mobile-only mobile-switcher card">
-        <button class="switcher-main" type="button" onclick="openPickerSheet()">
-          <span class="switcher-label">当前小区</span>
-          <span id="mobile-comp-name" class="switcher-name">加载中...</span>
-          <span id="mobile-comp-meta" class="switcher-meta"></span>
-          <span class="switcher-arrow">换小区 ▾</span>
-        </button>
-        <div class="switcher-btns">
-          <button id="mobile-fav-btn" class="icon-btn" type="button" onclick="toggleFavCurrent()" aria-label="收藏小区">☆</button>
-          <button class="icon-btn" type="button" onclick="stepCompound(-1)" aria-label="上一个小区">‹</button>
-          <button class="icon-btn" type="button" onclick="stepCompound(1)" aria-label="下一个小区">›</button>
-        </div>
-      </div>
-
       <div class="explore-grid">
         <!-- Desktop Persistent Sidebar / Mobile Slide-up Picker Sheet -->
         <div id="picker-backdrop" class="picker-backdrop" onclick="if(event.target===this) closePickerSheet()">
@@ -96,14 +69,15 @@
             <div class="picker-head mobile-only">
               <div>
                 <div class="picker-title">选择园区小区</div>
-                <div id="picker-sub-count" class="muted-text text-sm"></div>
+                <div id="picker-sub-count" class="muted-text text-xs"></div>
               </div>
               <button class="pill-btn" type="button" onclick="closePickerSheet()">完成</button>
             </div>
 
             <div class="picker-controls">
+              <div id="picker-global-meta" class="muted-text text-xs desktop-only"></div>
               <div class="search-row">
-                <input id="comp-search" type="search" class="text-input" placeholder="搜小区 / 学区 / 户型(如98平)" oninput="onFilterChange()" />
+                <input id="comp-search" type="search" class="text-input" placeholder="搜小区 / 学区 / 户型" oninput="onFilterChange()" />
                 <select id="budget-filter" class="select-input" onchange="onFilterChange()">
                   <option value="all">全部总价</option>
                   <option value="u200">200万内</option>
@@ -113,15 +87,14 @@
                   <option value="800p">800万+</option>
                 </select>
               </div>
-              <div id="sector-pills" class="sector-scroll"></div>
-              <div id="dir-summary" class="muted-text text-xs desktop-only"></div>
+              <div id="sector-pills" class="chip-scroll"></div>
             </div>
 
             <div id="comp-dir" class="dir-list"></div>
           </aside>
         </div>
 
-        <!-- Compound Detail Pane -->
+        <!-- Focused Compound View -->
         <div id="comp-detail" class="detail-pane"></div>
       </div>
     </section>
@@ -158,11 +131,11 @@
 
   <!-- Touch-Enabled Lightbox Modal -->
   <div id="lightbox" class="modal-backdrop" onclick="if(event.target===this) closeLightbox()">
-    <div class="modal-card lightbox-card">
+    <div class="modal-card">
       <div class="modal-head">
         <div id="lb-caption" class="lb-caption"></div>
         <div class="lb-actions">
-          <button id="lb-zoom-btn" class="pill-btn" type="button" onclick="toggleLightboxZoom()">放大看清</button>
+          <button id="lb-zoom-btn" class="pill-btn" type="button" onclick="toggleLightboxZoom()">放大</button>
           <button class="pill-btn" type="button" onclick="stepLightbox(-1)">上一张</button>
           <button class="pill-btn" type="button" onclick="stepLightbox(1)">下一张</button>
           <button class="pill-btn pill-danger" type="button" onclick="closeLightbox()">关闭</button>
@@ -171,7 +144,7 @@
       <div id="lb-stage" class="lb-stage">
         <img id="lb-img" src="" alt="" onclick="toggleLightboxZoom()" />
       </div>
-      <div class="muted-text text-xs lb-hint">提示：手机可左右滑动切图，点击图片放大查看表格细节</div>
+      <div class="muted-text text-xs lb-hint">左右滑动切图 · 点击图片放大查看表格细节</div>
     </div>
   </div>
 
@@ -179,13 +152,13 @@
   <div id="install-modal" class="modal-backdrop" onclick="if(event.target===this) closeInstallModal()">
     <div class="modal-card install-card">
       <div class="modal-head">
-        <div class="picker-title">安装到安卓桌面（独立 App 体验）</div>
+        <div class="picker-title">添加到安卓桌面（独立 App）</div>
         <button class="pill-btn" type="button" onclick="closeInstallModal()">知道了</button>
       </div>
       <div class="install-steps">
-        <p><strong>方式 1（Chrome / Edge 浏览器）：</strong>点击右上角菜单 <code>⋮</code> → 选择 <strong>「安装应用」</strong> 或 <strong>「添加到主屏幕」</strong>。</p>
-        <p><strong>方式 2（小米 / 华为 / vivo 等系统浏览器）：</strong>点击底部菜单 <code>≡</code> → 工具箱 / 更多 → <strong>「添加到桌面」</strong>。</p>
-        <p class="muted-text">安装后桌面会出现独立「园区实盘」图标，支持全屏无地址栏浏览，并且每月数据更新后打开即自动同步最新行情与离线缓存。</p>
+        <p><strong>Chrome / Edge：</strong>点击右上角 <code>⋮</code> → 选择 <strong>「安装应用」</strong> 或 <strong>「添加到主屏幕」</strong>。</p>
+        <p><strong>华为 / 小米 / vivo 等系统浏览器：</strong>点击底部 <code>≡</code> → 工具箱/更多 → <strong>「添加到桌面」</strong>。</p>
+        <p class="muted-text">装好后支持全屏无地址栏与离线缓存，每月更新后打开会提示刷新同步最新行情。</p>
       </div>
     </div>
   </div>
